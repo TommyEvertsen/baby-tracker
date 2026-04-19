@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/lib/db";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url);
+    const babyId = searchParams.get("babyId");
+
     const client = await pool.connect();
 
-    const events = await client.query("SELECT * FROM events LIMIT 5");
-
-    client.release();
+    const events = babyId
+      ? await client.query(
+          "SELECT * FROM events WHERE baby_id = $1 ORDER BY date DESC, time DESC",
+          [babyId],
+        )
+      : await client.query("SELECT * FROM events LIMIT 5");
 
     return NextResponse.json({
       success: true,
