@@ -19,8 +19,10 @@ const Babies = () => {
   const [form, showForm] = useState(false);
   const router = useRouter();
 
-  const goToTracker = (babyId: number) => {
-    router.push(`/pages/tracker/${babyId}`);
+  const goToTracker = (babyId: number, babyName: string) => {
+    router.push(
+      `/pages/tracker/${babyId}?name=${encodeURIComponent(babyName)}`,
+    );
   };
 
   useEffect(() => {
@@ -48,8 +50,7 @@ const Babies = () => {
     showForm(!form);
   };
 
-  const handleAddBaby = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddBaby = async () => {
     if (!name.trim()) return;
 
     setIsAdding(true);
@@ -76,11 +77,6 @@ const Babies = () => {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "Not specified";
-    return new Date(dateString).toLocaleDateString();
-  };
-
   if (!isLoaded) {
     return <div className="p-4 text-center">Loading...</div>;
   }
@@ -104,7 +100,7 @@ const Babies = () => {
           {babies.map((baby) => (
             <div
               key={baby.id}
-              onClick={() => goToTracker(baby.id)}
+              onClick={() => goToTracker(baby.id, baby.name)}
               className="p-4 border rounded-lg bg-card cursor-pointer"
             >
               <h3 className="font-semibold text-lg">{baby.name}</h3>
